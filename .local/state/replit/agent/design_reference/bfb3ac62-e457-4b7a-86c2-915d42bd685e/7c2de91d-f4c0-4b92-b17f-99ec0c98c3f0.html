@@ -1,0 +1,484 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PowerPoint to SCORM Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#2563EB',
+                        'secondary': '#10B981',
+                        'warning': '#F59E0B',
+                        'error': '#EF4444',
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-inter">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-exchange-alt text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-semibold text-gray-900">SCORM Converter</h1>
+                        <p class="text-xs text-gray-500">PowerPoint to SCORM 1.2</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600">Universal LMS Compatible</span>
+                    <div class="w-3 h-3 bg-secondary rounded-full"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: MainContent -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- @COMPONENT: UploadSection -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <h2 class="text-lg font-semibold text-gray-900">Upload PowerPoint File</h2>
+                            <p class="text-sm text-gray-600 mt-1">Convert your .pptx presentation to SCORM 1.2 package</p>
+                        </div>
+                        <div class="flex items-center space-x-2 text-sm text-gray-500">
+                            <i class="fas fa-shield-alt text-secondary"></i>
+                            <span>Secure Upload</span>
+                        </div>
+                    </div>
+
+                    <!-- @FUNCTIONALITY: File upload with drag & drop support -->
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary transition-colors cursor-pointer" 
+                         data-event="click:openFileDialog" data-implementation="Should open file dialog and handle drag & drop">
+                        <div class="space-y-4">
+                            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto">
+                                <i class="fas fa-cloud-upload-alt text-2xl text-gray-400"></i>
+                            </div>
+                            <div>
+                                <p class="text-lg font-medium text-gray-900">Drop your PowerPoint file here</p>
+                                <p class="text-sm text-gray-600 mt-1">or click to browse (.pptx files only, max 50MB)</p>
+                            </div>
+                            <button class="inline-flex items-center px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-folder-open mr-2"></i>
+                                Choose File
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- @STATE: showFileInfo:boolean = false -->
+                    <!-- File info section (hidden by default) -->
+                    <div class="mt-6 p-4 bg-gray-50 rounded-lg border" style="display: none;" data-bind="fileInfo">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-file-powerpoint text-orange-600"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-gray-900" data-bind="fileName">presentation.pptx</p>
+                                    <p class="text-sm text-gray-500" data-bind="fileSize">2.4 MB • 12 slides</p>
+                                </div>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600" data-event="click:removeFile">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- @COMPONENT: ConversionSettings -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mt-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Conversion Settings</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <label class="text-sm font-medium text-gray-900">Image Quality</label>
+                                <p class="text-xs text-gray-600">Higher quality increases file size</p>
+                            </div>
+                            <select class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:border-transparent" data-bind="imageQuality">
+                                <option value="high">High (PNG)</option>
+                                <option value="medium" selected>Medium (JPG 90%)</option>
+                                <option value="low">Low (JPG 70%)</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <label class="text-sm font-medium text-gray-900">Include Slide Notes</label>
+                                <p class="text-xs text-gray-600">Add speaker notes as accessible content</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" checked data-bind="includeNotes">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <label class="text-sm font-medium text-gray-900">Auto-advance Slides</label>
+                                <p class="text-xs text-gray-600">Automatically advance after timing</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" class="sr-only peer" data-bind="autoAdvance">
+                                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: ConversionSettings -->
+            </div>
+
+            <!-- @COMPONENT: StatusSidebar -->
+            <div class="space-y-6">
+                <!-- Process Status -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Process Status</h3>
+                    
+                    <div class="space-y-4">
+                        <!-- @MAP: processSteps.map(step => ( -->
+                        <div class="flex items-center space-x-3" data-bind="step.status">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 text-gray-400">
+                                <i class="fas fa-upload text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-700">Upload File</p>
+                                <p class="text-xs text-gray-500">Waiting for file...</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 text-gray-400">
+                                <i class="fas fa-cog text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-700">Extract Slides</p>
+                                <p class="text-xs text-gray-500">Ready to process</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 text-gray-400">
+                                <i class="fas fa-code text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-700">Generate SCORM</p>
+                                <p class="text-xs text-gray-500">Pending</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center bg-gray-100 text-gray-400">
+                                <i class="fas fa-download text-sm"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-700">Package & Download</p>
+                                <p class="text-xs text-gray-500">Pending</p>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+
+                    <button class="w-full mt-6 px-4 py-3 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed" 
+                            data-event="click:startConversion" data-implementation="Should validate file and start conversion process" disabled>
+                        <i class="fas fa-play mr-2"></i>
+                        Start Conversion
+                    </button>
+                </div>
+
+                <!-- LMS Compatibility -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-shield-alt text-secondary"></i>
+                        <h3 class="text-lg font-semibold text-gray-900">LMS Compatibility</h3>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <!-- @MAP: lmsPlatforms.map(platform => ( -->
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-700">Moodle</span>
+                            <i class="fas fa-check text-secondary"></i>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-700">Blackboard</span>
+                            <i class="fas fa-check text-secondary"></i>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-700">Canvas</span>
+                            <i class="fas fa-check text-secondary"></i>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-700">Cornerstone</span>
+                            <i class="fas fa-check text-secondary"></i>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm text-gray-700">SAP SuccessFactors</span>
+                            <i class="fas fa-check text-secondary"></i>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+
+                    <div class="mt-4 p-3 bg-green-50 rounded-lg border border-green-200">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-info-circle text-secondary text-sm"></i>
+                            <p class="text-xs text-green-800">SCORM 1.2 ensures universal compatibility across all major LMS platforms</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output Preview -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Package Preview</h3>
+                    
+                    <div class="space-y-2 text-sm text-gray-600">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-folder text-warning w-4"></i>
+                            <span>scorm_package.zip</span>
+                        </div>
+                        <div class="flex items-center space-x-2 ml-6">
+                            <i class="fas fa-file-code text-blue-500 w-4"></i>
+                            <span>imsmanifest.xml</span>
+                        </div>
+                        <div class="flex items-center space-x-2 ml-6">
+                            <i class="fas fa-file-alt text-orange-500 w-4"></i>
+                            <span>index.html</span>
+                        </div>
+                        <div class="flex items-center space-x-2 ml-6">
+                            <i class="fas fa-folder text-warning w-4"></i>
+                            <span>slides/</span>
+                        </div>
+                        <div class="flex items-center space-x-2 ml-12">
+                            <i class="fas fa-image text-green-500 w-4"></i>
+                            <span>slide_001.png</span>
+                        </div>
+                        <div class="flex items-center space-x-2 ml-12">
+                            <i class="fas fa-image text-green-500 w-4"></i>
+                            <span>slide_002.png</span>
+                        </div>
+                        <div class="flex items-center space-x-2 ml-12">
+                            <i class="fas fa-ellipsis-h text-gray-400 w-4"></i>
+                            <span>...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: StatusSidebar -->
+        </div>
+        <!-- @END_COMPONENT: UploadSection -->
+
+        <!-- @COMPONENT: ProgressSection -->
+        <!-- Progress tracking section (shown during conversion) -->
+        <div class="mt-8 bg-white rounded-xl shadow-sm border border-gray-200 p-6" style="display: none;" data-bind="conversionProgress">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Converting to SCORM...</h3>
+                <span class="text-sm text-gray-600" data-bind="progressText">Processing slide 3 of 12</span>
+            </div>
+            
+            <div class="w-full bg-gray-200 rounded-full h-3 mb-4">
+                <div class="bg-primary h-3 rounded-full transition-all duration-300" style="width: 25%" data-bind="progressPercentage"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-secondary rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-check text-white"></i>
+                    </div>
+                    <p class="text-sm font-medium text-gray-900">File Uploaded</p>
+                    <p class="text-xs text-gray-500">2.4 MB processed</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-cog text-white animate-spin"></i>
+                    </div>
+                    <p class="text-sm font-medium text-gray-900">Extracting Slides</p>
+                    <p class="text-xs text-gray-500">3 of 12 complete</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-code text-gray-400"></i>
+                    </div>
+                    <p class="text-sm font-medium text-gray-700">Generate SCORM</p>
+                    <p class="text-xs text-gray-500">Waiting...</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-2">
+                        <i class="fas fa-download text-gray-400"></i>
+                    </div>
+                    <p class="text-sm font-medium text-gray-700">Package & Download</p>
+                    <p class="text-xs text-gray-500">Pending</p>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ProgressSection -->
+
+        <!-- @COMPONENT: DownloadSection -->
+        <!-- Download section (shown after successful conversion) -->
+        <div class="mt-8 bg-white rounded-xl shadow-sm border border-gray-200 p-6" style="display: none;" data-bind="downloadReady">
+            <div class="text-center py-8">
+                <div class="w-20 h-20 bg-secondary rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-check text-white text-2xl"></i>
+                </div>
+                <h3 class="text-2xl font-semibold text-gray-900 mb-2">Conversion Complete!</h3>
+                <p class="text-gray-600 mb-6">Your SCORM package is ready for download and LMS upload</p>
+                
+                <div class="bg-gray-50 rounded-lg p-6 mb-6 max-w-md mx-auto">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-file-archive text-blue-600 text-lg"></i>
+                            </div>
+                            <div class="text-left">
+                                <p class="font-medium text-gray-900" data-bind="outputFileName">presentation_scorm.zip</p>
+                                <p class="text-sm text-gray-500" data-bind="outputFileSize">3.2 MB • 12 slides</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2 text-xs text-gray-600 text-left">
+                        <div class="flex items-center justify-between">
+                            <span>SCORM Version:</span>
+                            <span class="font-medium">1.2</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Completion Tracking:</span>
+                            <span class="font-medium text-secondary">✓ Enabled</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>Progress Tracking:</span>
+                            <span class="font-medium text-secondary">✓ Enabled</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span>LMS Compatibility:</span>
+                            <span class="font-medium text-secondary">✓ Universal</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4">
+                    <button class="inline-flex items-center px-6 py-3 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors font-medium" 
+                            data-event="click:downloadPackage" data-implementation="Should trigger download of SCORM package">
+                        <i class="fas fa-download mr-2"></i>
+                        Download SCORM Package
+                    </button>
+                    <button class="inline-flex items-center px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium" 
+                            data-event="click:previewPackage" data-implementation="Should open preview modal">
+                        <i class="fas fa-eye mr-2"></i>
+                        Preview Course
+                    </button>
+                </div>
+                
+                <div class="mt-6 text-sm text-gray-500">
+                    <p>Need help uploading to your LMS? <a href="#" class="text-primary hover:underline">View upload instructions</a></p>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: DownloadSection -->
+
+        <!-- @COMPONENT: TechnicalSpecs -->
+        <div class="mt-8 bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Technical Specifications</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-code text-blue-600"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-900 mb-1">SCORM 1.2</h4>
+                    <p class="text-sm text-gray-600">Most widely supported SCORM version across all LMS platforms</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-mobile-alt text-green-600"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-900 mb-1">HTML5 Player</h4>
+                    <p class="text-sm text-gray-600">Responsive design works on desktop, tablet, and mobile devices</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-browser text-purple-600"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-900 mb-1">Cross-Browser</h4>
+                    <p class="text-sm text-gray-600">Compatible with Chrome, Firefox, Safari, Edge, and Internet Explorer 11+</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-chart-line text-orange-600"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-900 mb-1">Progress Tracking</h4>
+                    <p class="text-sm text-gray-600">Automatic completion detection and progress reporting to LMS</p>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: TechnicalSpecs -->
+    </main>
+    <!-- @END_COMPONENT: MainContent -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                <div class="text-sm text-gray-600">
+                    <p>Powered by Node.js • SCORM Cloud Validated • Enterprise Ready</p>
+                </div>
+                <div class="flex items-center space-x-6 text-sm text-gray-600">
+                    <a href="#" class="hover:text-primary transition-colors">API Documentation</a>
+                    <a href="#" class="hover:text-primary transition-colors">LMS Upload Guide</a>
+                    <a href="#" class="hover:text-primary transition-colors">Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        // TODO: Implement file upload handling, conversion process, and download functionality
+        // TODO: Add drag & drop file handling
+        // TODO: Implement progress tracking and status updates
+        // TODO: Add SCORM package generation and download
+        // TODO: Implement preview functionality for generated courses
+        
+        (function() {
+            // Mock file upload interaction
+            document.addEventListener('DOMContentLoaded', function() {
+                const uploadArea = document.querySelector('[data-event="click:openFileDialog"]');
+                const startButton = document.querySelector('[data-event="click:startConversion"]');
+                
+                if (uploadArea) {
+                    uploadArea.addEventListener('click', function() {
+                        // TODO: Implement actual file dialog
+                        console.log('Opening file dialog...');
+                    });
+                }
+                
+                if (startButton) {
+                    startButton.addEventListener('click', function() {
+                        // TODO: Implement conversion process
+                        console.log('Starting conversion process...');
+                    });
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
